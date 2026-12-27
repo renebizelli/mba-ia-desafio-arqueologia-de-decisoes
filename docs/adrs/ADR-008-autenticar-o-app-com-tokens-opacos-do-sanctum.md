@@ -16,7 +16,7 @@ A API do app precisava autenticar o paciente. Juliana levantou o requisito princ
 ## Opções consideradas
 
 1. **Laravel Sanctum, com token opaco guardado no banco** (escolhida).
-2. **JWT com `tymon/jwt-auth`.** Beatriz já tinha usado em outro emprego. Descartada: um JWT sem estado é difícil de revogar. A saída seria uma blacklist no cache ou um token curto com refresh. Rafael resumiu: "aí a gente reinventa sessão em cima de jwt".
+2. **JWT com tymon/jwt-auth.** Beatriz já tinha usado em outro emprego. Descartada: um JWT sem estado é difícil de revogar. A saída seria uma blacklist no cache ou um token curto com refresh. Rafael resumiu: "aí a gente reinventa sessão em cima de jwt".
 
 ## Decisão
 
@@ -40,6 +40,8 @@ Em 2021-02-18, o time completou o desenho para o modelo de schemas. A tabela de 
 ## Lacunas
 
 - `Needs Input`: os tokens não expiram (`expiration` é `null` em `config/sanctum.php`). Nenhuma fonte diz se isso foi uma escolha ou o valor padrão do pacote.
+
+- A decisão fala em "um token por dispositivo". O código cria um token novo a cada login e usa o dispositivo só como nome. Ele não apaga o token anterior. `Needs Input`: falta saber se isso foi intencional.
 
 ## Evidências
 

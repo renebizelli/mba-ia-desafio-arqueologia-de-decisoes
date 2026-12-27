@@ -1,6 +1,6 @@
 # Decisões arquiteturais da Horalis
 
-Este índice é a porta de entrada das ADRs. As ADRs registram decisões de 2019 a 2023, reconstruídas do código, do histórico do git e dos rastros. Não encontrei decisão arquitetural nova em 2024 e 2025: os commits desses anos são ajustes, correções, testes e refatorações.
+Este índice é a porta de entrada das ADRs. As ADRs registram decisões de 2019 a 2023, reconstruídas do código, do histórico do git e dos rastros. A investigação não encontrou decisão arquitetural nova em 2024 e 2025. Os commits desses anos trazem funções pontuais (como o reagendamento, `09c6423`, e o relatório de faltas, `da7e7f6`), ajustes, correções, testes e refatorações.
 
 **Como ler:** `Needs Input` marca o que as fontes não respondem. Não é uma pendência de redação. É uma pergunta para quem viveu a decisão.
 

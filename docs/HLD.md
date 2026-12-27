@@ -1,6 +1,6 @@
 # HLD da Horalis: estado atual
 
-Este documento descreve a Horalis como ela está no HEAD do repositório base (commit `683762f`). Conferi cada afirmação no código.
+Este documento descreve a Horalis como ela está no HEAD do repositório base (commit `683762f`). As afirmações foram conferidas no código.
 
 O repositório não descreve a infraestrutura de produção. O que vem só dos rastros está marcado com **(rastro)** e pode ter mudado. O histórico das escolhas está nas [ADRs](adrs/README.md). Os diagramas C4 estão em [docs/c4](c4/).
 
@@ -71,7 +71,7 @@ Fonte: `docker-compose.yml`.
 | `scheduler` | mesma imagem, `schedule:work` | Roda `lembretes:enfileirar` a cada 10 minutos |
 | `postgres` | PostgreSQL 16 | Dados de todas as clínicas |
 | `redis` | Redis 7.2 | Fila, cache e sessões |
-| `s3` | `adobe/s3mock` no ambiente local; Amazon S3 em produção **(rastro)** | Arquivos dos anexos |
+| `s3` | S3Mock da Adobe no ambiente local; Amazon S3 em produção **(rastro)** | Arquivos dos anexos |
 
 Em produção, o PostgreSQL é o RDS, o Redis é o ElastiCache, e duas instâncias da aplicação ficam atrás de um balanceador **(rastro, 2021 e 2022)**.
 
@@ -222,7 +222,7 @@ As rotas ficam em `routes/web.php`: `/login`, `/logout`, `/agenda`, `/agendament
 - **Isolamento entre clínicas:** `TenantScope` nos models, `tenant_id` nas tabelas e testes em `tests/Feature/Tenancy/IsolamentoEntreClinicasTest.php` ([ADR-013](adrs/ADR-013-unificar-clinicas-em-schema-unico-com-tenant-id.md)).
 - **Dados sensíveis:** `cpf` e `notas_clinicas` criptografados pela aplicação. A busca usa um HMAC-SHA256 com chave própria, `CPF_HASH_KEY` ([ADR-012](adrs/ADR-012-criptografar-cpf-e-notas-clinicas-por-campo.md)).
 - **Equipe:** login por e-mail e senha, sessão no Redis e proteção CSRF.
-- **Paciente:** token opaco do Sanctum, um por dispositivo ([ADR-008](adrs/ADR-008-autenticar-o-app-com-tokens-opacos-do-sanctum.md)).
+- **Paciente:** token opaco do Sanctum. Cada login cria um token novo, com o nome do dispositivo, e não apaga os anteriores ([ADR-008](adrs/ADR-008-autenticar-o-app-com-tokens-opacos-do-sanctum.md)).
 - **Anexos:** o download passa pelo login e pela clínica antes da URL pré-assinada. O bucket bloqueia o acesso público **(rastro)** ([ADR-010](adrs/ADR-010-guardar-anexos-no-s3-com-url-pre-assinada.md)).
 - **Senhas:** gravadas com o cast `hashed`, para a equipe e para os pacientes.
 
@@ -243,7 +243,7 @@ Os riscos abaixo vêm da leitura do código no HEAD. Nenhum foi corrigido, porqu
 | 1 | O `TenantScope` só filtra quando há uma clínica no contexto. Sem contexto, a consulta traz todas as clínicas. | `app/Tenancy/TenantScope.php` | Um job ou comando novo pode vazar dados sem dar erro. |
 | 2 | O worker roda sem `TenantContext`. O job recebe só o `agendamentoId`. A ata de 2022 previa o `tenant_id` no payload. | `app/Jobs/EnviarLembreteAgendamento.php` | O risco 1 já vale para os jobs. |
 | 3 | A coluna `tenant_id` aceita nulo em sete tabelas. | `database/migrations/2022_06_09_162000_add_tenant_id_to_tabelas_da_clinica.php` | Um registro sem clínica some das telas, e o banco não acusa. |
-| 4 | O upgrade para o Laravel 10 (`40d1dc9`) retirou o `'*'` de `$proxies`, que o commit `69b2887` tinha incluído. A aplicação não confia mais nos headers do balanceador. | `app/Http/Middleware/TrustProxies.php` | URLs podem sair com `http`, e o limite por IP pode contar todos os clientes como um só. É preciso conferir em produção. |
+| 4 | O upgrade para o Laravel 10 (`40d1dc9`) retirou o `'*'` de `$proxies`, que o commit `69b2887` tinha incluído. A aplicação não confia mais nos headers do balanceador. | `app/Http/Middleware/TrustProxies.php` | URLs podem sair com `http`, e o limite por IP, usado no login da API, pode contar todos os clientes como um só. É preciso conferir em produção. |
 | 5 | Os papéis existem, mas nenhuma rota os verifica. O método `ehAdmin()` não tem uso. | `app/Models/User.php`, `routes/web.php` | Qualquer pessoa da equipe acessa as notas clínicas e os anexos da clínica. |
 | 6 | Os tokens do app não expiram. O código não oferece rota nem tela para revogá-los. | `config/sanctum.php`, `routes/api.php` | A revogação que motivou o [ADR-008](adrs/ADR-008-autenticar-o-app-com-tokens-opacos-do-sanctum.md) depende de ação direta no banco. |
 | 7 | O login do painel não tem limite de tentativas. | `routes/web.php`, `app/Http/Controllers/Auth/LoginController.php` | Fica exposto a força bruta. |

@@ -41,7 +41,7 @@ No código, a validade é de 10 minutos (`VALIDADE_MINUTOS` em `app/Anexos/Armaz
 
 ## Observação sobre as fontes
 
-O Slack cita o MinIO no ambiente de desenvolvimento. Ele valeu de 2021 a 2025. O commit `23ac85a` trocou o MinIO pelo `adobe/s3mock`. A troca só afeta o ambiente local.
+O Slack cita o MinIO no ambiente de desenvolvimento. Ele valeu de 2021 a 2025. O commit `23ac85a` trocou o MinIO pelo S3Mock da Adobe. A troca só afeta o ambiente local.
 
 ## Evidências
 

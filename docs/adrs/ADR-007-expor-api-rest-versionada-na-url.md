@@ -29,11 +29,12 @@ A API é REST e mora no mesmo monólito, em `routes/api.php`. A versão fica na 
 
 - A API entrou em produção em 2021-03-24, cerca de cinco semanas depois da decisão.
 - O contrato se manteve. Em 2023-08-01, o app 3.0 ainda usava a v1.
-- A API reaproveita os models e as regras do painel, porque está no mesmo código.
+- A API usa os mesmos models do painel, porque está no mesmo código.
 
 ### Negativas
 
 - O time assumiu o custo de manter a v1 enquanto houver app antigo instalado. Uma v2 conviveria com ela.
+- As regras de horário livre e de conflito ficaram duplicadas entre a API e o painel até 2025. O commit `e3b2252` extraiu um serviço, e o commit `8cd4f7d` passou a usá-lo na API. Um efeito visível da separação foi a API ignorar os bloqueios de agenda até 2022 (commit `0ff7246`).
 - Beatriz reconheceu que a versão no header seria mais "correta". O time preferiu a praticidade.
 
 ## Evidências

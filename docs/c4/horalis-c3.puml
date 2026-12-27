@@ -2,13 +2,15 @@
 !include <C4/C4_Component>
 
 LAYOUT_TOP_DOWN()
-title Horalis - C3 (Componentes do container app) - estado atual
+title Horalis - C3 (Componentes da aplicação) - estado atual
 
 Container_Ext(nginx, "nginx", "nginx 1.27", "Repassa o painel e a API")
 ContainerDb_Ext(postgres, "postgres", "PostgreSQL 16", "Dados das clínicas")
-ContainerDb_Ext(redis, "redis", "Redis 7.2", "Sessões e cache")
+ContainerDb_Ext(redis, "redis", "Redis 7.2", "Fila, sessões e cache")
 ContainerDb_Ext(s3, "s3", "Amazon S3", "Anexos")
 System_Ext(sentry, "Sentry", "Erros")
+System_Ext(whatsapp, "WhatsApp Cloud API (Meta)", "Canal principal dos lembretes")
+System_Ext(twilio, "Twilio", "SMS de fallback")
 
 Container_Boundary(app, "app (PHP 8.2, Laravel 10)") {
     Component(rotas, "Rotas e middleware", "Laravel HTTP Kernel", "Sessão, CSRF, autenticação e limite de requisições")
@@ -24,6 +26,12 @@ Container_Boundary(app, "app (PHP 8.2, Laravel 10)") {
     Component(tenancy, "Tenancy", "TenantContext, TenantScope, BelongsToTenant", "Filtra e preenche o tenant_id")
     Component(eventos, "Eventos de status", "Laravel Events, síncronos", "Registra a mudança no log e marca a lista de espera nos cancelamentos")
     Component(handler, "Handler de exceções", "sentry-laravel", "Reporta os erros")
+}
+
+Container_Boundary(lembretes, "worker e scheduler (mesmo código e mesma imagem do app)") {
+    Component(enfileirar, "EnfileirarLembretes", "Comando Artisan, no scheduler", "Seleciona os agendamentos das próximas 24 h, clínica a clínica")
+    Component(job, "EnviarLembreteAgendamento", "Job Laravel, no worker", "Monta a mensagem e registra o envio")
+    Component(canais, "Canais de lembrete", "CanalLembrete, CanalComFallback, WhatsAppCloud, SmsTwilio", "Tenta o WhatsApp e cai para o SMS")
 }
 
 Rel(nginx, rotas, "Repassa as requisições", "FastCGI")
@@ -54,6 +62,13 @@ Rel(eventos, models, "Atualiza a lista de espera")
 Rel(models, postgres, "Lê e grava", "SQL/TCP")
 Rel(sanctum, postgres, "Lê e grava tokens", "SQL/TCP")
 Rel(handler, sentry, "Envia erros", "HTTPS")
+Rel(enfileirar, models, "Busca clínicas e agendamentos")
+Rel(enfileirar, redis, "Grava a trava e enfileira o job", "RESP/TCP")
+Rel(redis, job, "Entrega o job da fila notificacoes", "RESP/TCP")
+Rel(job, models, "Lê o agendamento e grava lembrete_enviado_em")
+Rel(job, canais, "Envia a mensagem")
+Rel(canais, whatsapp, "Envia o template", "JSON/HTTPS")
+Rel(canais, twilio, "Envia o SMS", "Form/HTTPS")
 
 SHOW_LEGEND()
 @enduml
