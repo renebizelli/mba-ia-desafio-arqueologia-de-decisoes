@@ -1,0 +1,59 @@
+@startuml horalis-c3
+!include <C4/C4_Component>
+
+LAYOUT_TOP_DOWN()
+title Horalis - C3 (Componentes do container app) - estado atual
+
+Container_Ext(nginx, "nginx", "nginx 1.27", "Repassa o painel e a API")
+ContainerDb_Ext(postgres, "postgres", "PostgreSQL 16", "Dados das clínicas")
+ContainerDb_Ext(redis, "redis", "Redis 7.2", "Sessões e cache")
+ContainerDb_Ext(s3, "s3", "Amazon S3", "Anexos")
+System_Ext(sentry, "Sentry", "Erros")
+
+Container_Boundary(app, "app (PHP 8.2, Laravel 10)") {
+    Component(rotas, "Rotas e middleware", "Laravel HTTP Kernel", "Sessão, CSRF, autenticação e limite de requisições")
+    Component(tenant_mw, "IdentificarTenant", "Middleware", "Define a clínica pelo usuário logado ou pelo dono do token")
+    Component(painel, "Controllers do painel", "Laravel Controllers", "Login, agenda, agendamentos, pacientes, anexos, profissionais e lista de espera")
+    Component(views, "Telas", "Blade", "HTML renderizado no servidor")
+    Component(api, "Controllers da API v1", "Laravel Controllers e API Resources", "Token, horários livres e agendamentos do paciente")
+    Component(sanctum, "Autenticação do app", "Laravel Sanctum", "Emite e valida os tokens opacos")
+    Component(disponibilidade, "Disponibilidade", "Serviço PHP", "Horários livres, conflitos, bloqueios e feriados")
+    Component(anexos, "ArmazenamentoAnexos", "Serviço PHP, Flysystem S3", "Grava anexos e gera URLs pré-assinadas")
+    Component(cripto, "Criptografia de campos", "Cast encrypted e HashCpf", "Protege CPF e notas clínicas; gera o hash para busca")
+    Component(models, "Models", "Eloquent", "Entidades da clínica")
+    Component(tenancy, "Tenancy", "TenantContext, TenantScope, BelongsToTenant", "Filtra e preenche o tenant_id")
+    Component(eventos, "Eventos de status", "Laravel Events, síncronos", "Registra a mudança no log e marca a lista de espera nos cancelamentos")
+    Component(handler, "Handler de exceções", "sentry-laravel", "Reporta os erros")
+}
+
+Rel(nginx, rotas, "Repassa as requisições", "FastCGI")
+Rel(rotas, redis, "Lê e grava sessões e contadores", "RESP/TCP")
+Rel(rotas, sanctum, "Autentica o app")
+Rel(rotas, tenant_mw, "Encaminha a requisição autenticada")
+Rel(rotas, painel, "Login, sem clínica definida")
+Rel(rotas, api, "Emissão de token, sem clínica definida")
+Rel(tenant_mw, tenancy, "Define a clínica atual")
+Rel(tenant_mw, painel, "Encaminha")
+Rel(tenant_mw, api, "Encaminha")
+Rel(painel, views, "Renderiza")
+Rel(painel, disponibilidade, "Verifica conflito e bloqueio")
+Rel(painel, anexos, "Envia e baixa anexos")
+Rel(painel, cripto, "Gera o hash para buscar por CPF")
+Rel(painel, models, "Consulta e grava")
+Rel(api, sanctum, "Cria o token")
+Rel(api, tenancy, "Define a clínica no login")
+Rel(api, disponibilidade, "Busca horários e verifica conflito")
+Rel(api, models, "Consulta e grava")
+Rel(disponibilidade, models, "Lê agenda e bloqueios")
+Rel(anexos, models, "Grava os metadados")
+Rel(anexos, s3, "Grava o arquivo", "API S3/HTTPS")
+Rel(models, tenancy, "Aplica o escopo global")
+Rel(models, cripto, "Criptografa e decifra")
+Rel(models, eventos, "Dispara na mudança de status")
+Rel(eventos, models, "Atualiza a lista de espera")
+Rel(models, postgres, "Lê e grava", "SQL/TCP")
+Rel(sanctum, postgres, "Lê e grava tokens", "SQL/TCP")
+Rel(handler, sentry, "Envia erros", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
