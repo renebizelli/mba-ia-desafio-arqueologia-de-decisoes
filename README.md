@@ -67,6 +67,14 @@ avalie sem há ADR duplicadas
 
 A IA releu as 14 ADRs e comparou os pares próximos com uma pergunta: uma decisão pode mudar sem a outra? O resultado foi nenhuma duplicada, e nenhuma ADR mudou. O par mais discutível é o [ADR-010](docs/adrs/ADR-010-guardar-anexos-no-s3-com-url-pre-assinada.md) com o [ADR-011](docs/adrs/ADR-011-guardar-sessoes-no-redis.md), porque os dois nasceram do mesmo incidente. Eles continuam separados: um trata dos anexos, e o outro trata das sessões.
 
+O prompt seguinte pediu a avaliação contrária, se alguma ADR junta mais de uma decisão:
+
+```text
+Avalei se alguma ADR pode ser reorganizada em mais de uma
+```
+
+A IA procurou ADRs com duas escolhas, cada uma com alternativas e motivos próprios nas fontes. Só o [ADR-014](docs/adrs/ADR-014-adotar-whatsapp-cloud-api-como-canal-principal.md) atende a esse critério: ele traz o WhatsApp como canal principal e a Cloud API no lugar de um BSP. A IA recomendou manter a ADR inteira, porque as duas escolhas estão no mesmo anúncio e as alternativas descartadas já estão registradas. Aceitei a recomendação, e as 14 ADRs continuam como estavam.
+
 ## Erros da IA e correções
 
 Os erros abaixo estavam no rascunho gerado pela IA. A releitura contra o código, na mesma sessão, os encontrou. O rascunho está nos commits `87472ec` e `817f489`, e a correção está no commit seguinte. O diff mostra cada mudança.
