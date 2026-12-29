@@ -59,6 +59,14 @@ aqui esta o fork: https://github.com/renebizelli/mba-ia-desafio-arqueologia-de-d
 a pasta de trabalho deve ser E:\Projetos\EngIA\_desafios
 ```
 
+Depois da primeira entrega, um prompt pediu a revisão das ADRs:
+
+```text
+avalie sem há ADR duplicadas
+```
+
+A IA releu as 14 ADRs e comparou os pares próximos com uma pergunta: uma decisão pode mudar sem a outra? O resultado foi nenhuma duplicada, e nenhuma ADR mudou. O par mais discutível é o [ADR-010](docs/adrs/ADR-010-guardar-anexos-no-s3-com-url-pre-assinada.md) com o [ADR-011](docs/adrs/ADR-011-guardar-sessoes-no-redis.md), porque os dois nasceram do mesmo incidente. Eles continuam separados: um trata dos anexos, e o outro trata das sessões.
+
 ## Erros da IA e correções
 
 Os erros abaixo estavam no rascunho gerado pela IA. A releitura contra o código, na mesma sessão, os encontrou. O rascunho está nos commits `87472ec` e `817f489`, e a correção está no commit seguinte. O diff mostra cada mudança.
